@@ -1,0 +1,63 @@
+AI LAW AGENT — ASSIGNMENT WRITE-UP
+====================================
+
+Project Title : AI Law Agent — Constitution of Pakistan Q&A
+Framework     : LangChain (create_tool_calling_agent + AgentExecutor)
+LLM           : Groq openai/gpt-oss-20b
+Knowledge Base: Constitution of the Islamic Republic of Pakistan (1973, 222 pages)
+
+─────────────────────────────────────────────
+WHAT THE AGENT DOES
+─────────────────────────────────────────────
+The AI Law Agent is an intelligent legal assistant that answers questions
+about the Constitution of Pakistan. It uses a Retrieval-Augmented Generation
+(RAG) pipeline to search the full 222-page constitutional document and can
+also analyze legal contracts, perform web searches for recent court judgments,
+and compute legal/financial values such as fines and interest.
+
+─────────────────────────────────────────────
+TOOLS (4 TOTAL)
+─────────────────────────────────────────────
+Custom Tool 1 — constitution_search
+  Semantic vector search over the Constitution PDF. The document is chunked
+  into ~800-character segments, embedded with sentence-transformers
+  (all-MiniLM-L6-v2), and stored in ChromaDB. At query time, the user's
+  question is embedded and the most relevant constitutional provisions are
+  retrieved using cosine similarity. This gives the agent access to
+  authoritative constitutional text without hallucination.
+
+Custom Tool 2 — legal_document_analyzer
+  Accepts the raw text of any legal document (rental agreement, employment
+  contract, sale deed, etc.) and extracts: document type, key dates, monetary
+  values, legal section references, and standard clauses such as termination,
+  penalty, jurisdiction, and governing law — all via regex and keyword matching.
+
+Built-in Tool 1 — tavily_search (TavilySearchResults)
+  Live internet search for topics not covered by the static Constitution PDF:
+  Supreme Court judgments, constitutional amendments after 2012, and current
+  legal news. Gracefully disabled when TAVILY_API_KEY is not set.
+
+Built-in Tool 2 — calculator
+  Safe arithmetic for legal computations — fines, compensation, simple and
+  compound interest, rent totals. Uses Python's AST module with an explicit
+  node whitelist to evaluate math expressions securely.
+
+─────────────────────────────────────────────
+ARCHITECTURE
+─────────────────────────────────────────────
+LangChain's create_tool_calling_agent wraps a ChatGroq LLM with a structured
+prompt containing tool descriptions and decision rules. The AgentExecutor
+orchestrates multi-step reasoning: the agent selects the right tool(s),
+inspects results, and continues reasoning until it produces a final answer.
+Intermediate tool calls are captured (return_intermediate_steps=True) and
+displayed in the Streamlit UI alongside the chat, letting users see exactly
+which tool was called and what it returned.
+
+─────────────────────────────────────────────
+REALISTIC TASKS DEMONSTRATED
+─────────────────────────────────────────────
+1. Fundamental Rights   — constitution_search retrieves Articles 8–28
+2. Article 10A          — constitution_search pinpoints the fair trial clause
+3. Document Analysis    — legal_document_analyzer parses a rental agreement
+4. Freedom of Speech    — constitution_search + tavily_search (multi-tool)
+5. Interest Calculation — calculator computes PKR 50,000 at 12% over 2 years
