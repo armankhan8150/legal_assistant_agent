@@ -45,7 +45,7 @@ The calculator evaluates arithmetic expressions using Python's abstract syntax t
 | Component | Technology |
 | --- | --- |
 | User interface | Streamlit |
-| Agent framework | LangChain and LangGraph |
+| Agent framework | LangChain |
 | Language model | Groq `openai/gpt-oss-20b` |
 | Vector database | ChromaDB |
 | Embeddings | Sentence Transformers `all-MiniLM-L6-v2` |
